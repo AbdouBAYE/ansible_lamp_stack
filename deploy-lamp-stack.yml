@@ -1,0 +1,12 @@
+- name: Deploy lamp stack application
+  hosts: all
+  become: yes
+  tasks:
+    - name: Install common dependencies
+      yum:
+        name:
+          - python3-libselinux
+          - python3-libsemanage
+          - firewalld
+        state: installed
+
