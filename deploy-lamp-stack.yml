@@ -1,12 +1,106 @@
-- name: Deploy lamp stack application
-  hosts: all
-  become: yes
+---
+- hosts: all
+  become: true
+  vars:
+   packages:
+    - python3-libselinux
+    - python3-libsemanage
+    - firewalld
   tasks:
-    - name: Install common dependencies
-      yum:
-        name:
-          - python3-libselinux
-          - python3-libsemanage
-          - firewalld
-        state: installed
+   - name: install common dependencies
+     ansible.builtin.yum:
+      name: "{{ packages }}"
+      state: present
 
+- hosts: lamp-db
+  become: true
+  vars:
+   packages:
+    - mariadb-server
+    - python3-mysqlclient
+  tasks:
+   - name: install mariadb packages
+     ansible.builtin.yum:
+      name: "{{ packages }}"
+      state: present
+   - name: copie conf
+     ansible.builtin.copy:
+      src: files/my.cnf
+      dest: /etc/my.cnf
+   - name: start mariadb service
+     ansible.builtin.service:
+      name: mariadb
+      state: started
+      enabled: yes
+   - name: start firewalld service
+     ansible.builtin.service:
+      name: firewalld
+      state: started
+      enabled: yes
+   - name: insert firewall rule
+     ansible.builtin.firewalld:
+      zone: public
+      port: "{{ mysql_port }}/tcp"
+      permanent: yes
+      immediate: yes
+      state: enabled
+   - name: create mysqldb
+     community.mysql.mysql_db:
+      name: "{{ dbname }}"
+      state: present
+   - name: create userdb
+     community.mysql.mysql_user:
+      name: "{{ dbuser }}"
+      password: "{{ dbpassword }}"
+      priv: "*.*:ALL"
+      host: "{{ ansible_host }}"
+      state: present
+   - name: Move db-load-script to db host
+     copy:
+      src: files/db-load-script.sql
+      dest: /tmp/db-load-script.sql
+      mode: 0644
+   - name: Load Inventory Data
+     shell: mysql -f < /tmp/db-load-script.sql
+
+
+- hosts: lampweb
+  become: true
+  vars:
+   packages: [httpd, php, git, php-mysqlnd]
+  tasks:
+   - name: install lampweb packages
+     ansible.builtin.yum:
+      name: "{{ packages }}"
+      state: present
+   - name: start firewalld service
+     ansible.builtin.service:
+      name: firewalld
+      state: started
+      enabled: yes
+   - name: insert firewall rule
+     ansible.builtin.firewalld:
+      zone: public
+      port: "{{ httpd_port }}/tcp"
+      permanent: yes
+      immediate: yes
+      state: enabled
+   - name: set index.php as default
+     ansible.builtin.replace:
+      path: /etc/httpd/conf/httpd.conf
+      regexp: "DirectoryIndex index.html"
+      replace: "DirectoryIndex index.php"
+   - name: start httpd service
+     ansible.builtin.service:
+      name: httpd
+      state: started
+      enabled: yes
+   - name: clone repo web
+     ansible.builtin.git:
+      repo: "{{ repository }}"
+      dest: /var/www/html/
+      force: yes
+   - name: copie index.php
+     ansible.builtin.copy:
+      src: files/index.php
+      dest: /var/www/html/index.php
