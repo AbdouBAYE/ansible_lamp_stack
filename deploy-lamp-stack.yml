@@ -24,8 +24,8 @@
       name: "{{ packages }}"
       state: present
    - name: copie conf
-     ansible.builtin.copy:
-      src: files/my.cnf
+     ansible.builtin.template:
+      src: files/my.cnf.j2
       dest: /etc/my.cnf
    - name: start mariadb service
      ansible.builtin.service:
@@ -56,8 +56,8 @@
       host: "{{ ansible_host }}"
       state: present
    - name: Move db-load-script to db host
-     copy:
-      src: files/db-load-script.sql
+     template:
+      src: files/db-load-script.sql.j2
       dest: /tmp/db-load-script.sql
       mode: 0644
    - name: Load Inventory Data
@@ -101,6 +101,6 @@
       dest: /var/www/html/
       force: yes
    - name: copie index.php
-     ansible.builtin.copy:
-      src: files/index.php
+     ansible.builtin.template:
+      src: files/index.php.j2
       dest: /var/www/html/index.php
