@@ -104,7 +104,7 @@
             <div class="row it_works">
               <?php
 
-                        $link = mysqli_connect("{{hostvars['lamp-db']['ansible_facts']['eth0']['ipv4']['address']}}", "{{hostvars['lamp-db']['dbuser']}}", "{{hostvars['lamp-db']['dbpassword']}}", "{{hostvars['lamp-db']['dbname']}}");
+                        $link = mysqli_connect("{{hostvars['lamp-db']['ansible_facts']['eth1']['ipv4']['address']}}", "{{hostvars['lamp-db']['dbuser']}}", "{{hostvars['lamp-db']['dbpassword']}}", "{{hostvars['lamp-db']['dbname']}}");
 
                         if ($link) {
                         $res = mysqli_query($link, "select * from products;");
