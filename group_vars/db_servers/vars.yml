@@ -1,0 +1,8 @@
+mysqlservice: mysqld
+mysql_port: 3306
+dbname: ecomdb
+dbuser: ecomuser
+dbpassword: "{{ vault_dbpassword }}"
+db_packages:
+  - mariadb-server
+  - python3-PyMySQL

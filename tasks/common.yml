@@ -1,0 +1,10 @@
+- name: install common dependencies
+  ansible.builtin.dnf:
+    name: "{{ common_packages }}"
+    state: present
+
+- name: start firewalld service
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+    enabled: yes

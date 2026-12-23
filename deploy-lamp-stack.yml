@@ -1,111 +1,21 @@
 ---
-- hosts: all
+- name: Configure common baseline
+  hosts: all
   become: true
-  vars:
-   packages:
-    - firewalld
   tasks:
-   - name: install common dependencies
-     ansible.builtin.dnf:
-      name: "{{ packages }}"
-      state: present
+    - name: task common dependencies
+      ansible.builtin.include_tasks: tasks/common.yml 
 
-- hosts: lamp-db
+- name: Deploy MariaDB database tier
+  hosts: db_servers
   become: true
-  vars:
-   packages:
-    - mariadb-server
-    - python3-PyMySQL
   tasks:
-   - name: install mariadb packages
-     ansible.builtin.dnf:
-      name: "{{ packages }}"
-      state: present
-   #- name: copie conf
-   #  ansible.builtin.template:
-   #   src: templates/my.cnf.j2
-   #  dest: /etc/my.cnf
-   - name: start mariadb service
-     ansible.builtin.service:
-      name: mariadb
-      state: started
-      enabled: yes
-   - name: start firewalld service
-     ansible.builtin.service:
-      name: firewalld
-      state: started
-      enabled: yes
-   - name: insert firewall rule
-     ansible.posix.firewalld:
-      zone: public
-      port: "{{ mysql_port }}/tcp"
-      permanent: yes
-      immediate: yes
-      state: enabled
-   - name: create mysqldb
-     ansible.mysql.mysql_db:
-      name: "{{ dbname }}"
-      login_unix_socket: /var/lib/mysql/mysql.sock
-      state: present
-   - name: create userdb
-     ansible.mysql.mysql_user:
-      name: "{{ dbuser }}"
-      password: "{{ dbpassword }}"
-      priv: "*.*:ALL"
-      host: "{{ hostvars['lamp-web']['ansible_host'] }}"
-      login_unix_socket: /var/lib/mysql/mysql.sock
-      state: present
-   - name: Move db-load-script to db host
-     ansible.builtin.template:
-      src: templates/db-load-script.sql.j2
-      dest: /tmp/db-load-script.sql
-      mode: "0644"
-   - name: Load Inventory Data
-     ansible.builtin.shell: mysql -f < /tmp/db-load-script.sql
+    - name: tasks dbservers
+      ansible.builtin.include_tasks: tasks/lamp-db.yml
 
-
-- hosts: lamp-web
+- name: Deploy Apache and PHP web tier
+  hosts: web_servers
   become: true
-  vars:
-   packages: [httpd, php, git, php-mysqlnd]
   tasks:
-   - name: install lampweb packages
-     ansible.builtin.dnf:
-      name: "{{ packages }}"
-      state: present
-   - name: start firewalld service
-     ansible.builtin.service:
-      name: firewalld
-      state: started
-      enabled: yes
-   - name: insert firewall rule
-     ansible.posix.firewalld:
-      zone: public
-      port: "{{ httpd_port }}/tcp"
-      permanent: yes
-      immediate: yes
-      state: enabled
-   - name: set index.php as default
-     ansible.builtin.replace:
-      path: /etc/httpd/conf/httpd.conf
-      regexp: "DirectoryIndex index.html"
-      replace: "DirectoryIndex index.php"
-   - name: start httpd service
-     ansible.builtin.service:
-      name: httpd
-      state: started
-      enabled: yes
-   - name: clone repo web
-     ansible.builtin.git:
-      repo: "{{ repository }}"
-      dest: /var/www/html/
-      force: yes
-   - name: allow httpd to connect to remote db
-     ansible.posix.seboolean:
-      name: httpd_can_network_connect_db
-      state: true
-      persistent: true      
-   - name: copie index.php
-     ansible.builtin.template:
-      src: templates/index.php.j2
-      dest: /var/www/html/index.php
+    - name: tasks webservers
+      ansible.builtin.include_tasks: tasks/lamp-web.yml 

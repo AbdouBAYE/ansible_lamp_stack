@@ -1,0 +1,7 @@
+httpd_port: 80
+repository: 'https://github.com/kodekloudhub/learning-app-ecommerce.git'
+web_packages:
+  - httpd
+  - php
+  - git
+  - php-mysqlnd
