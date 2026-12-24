@@ -1,0 +1,49 @@
+---
+- name: Install lampweb packages
+  ansible.builtin.dnf:
+    name: "{{ web_packages }}"
+    state: present
+- name: Insert firewall rule
+  ansible.posix.firewalld:
+    zone: public
+    port: "{{ httpd_port }}/tcp"
+    permanent: true
+    immediate: true
+    state: enabled
+- name: Set index.php as default
+  ansible.builtin.replace:
+    path: /etc/httpd/conf/httpd.conf
+    regexp: "DirectoryIndex index.html"
+    replace: "DirectoryIndex index.php"
+- name: Start httpd service
+  ansible.builtin.service:
+    name: httpd
+    state: started
+    enabled: true
+- name: Clone repo web
+  ansible.builtin.git:
+    repo: "{{ repository }}"
+    dest: /var/www/html/
+    version: master
+    force: true
+- name: Allow httpd to connect to remote db
+  ansible.posix.seboolean:
+    name: httpd_can_network_connect_db
+    state: true
+    persistent: true
+- name: Configure database environment variables in php-fpm pool
+  ansible.builtin.blockinfile:
+    path: /etc/php-fpm.d/www.conf
+    marker: "; {mark} ANSIBLE MANAGED LAMP DB ENV"
+    block: |
+      env[DB_HOST] = {{ hostvars['lamp-db']['ansible_facts']['eth1']['ipv4']['address'] }}
+      env[DB_USER] = {{ hostvars['lamp-db']['dbuser'] }}
+      env[DB_PASSWORD] = {{ hostvars['lamp-db']['dbpassword'] }}
+      env[DB_NAME] = {{ hostvars['lamp-db']['dbname'] }}
+  no_log: true
+  notify: Reload php-fpm
+
+
+
+
+

@@ -2,20 +2,21 @@
 - name: Configure common baseline
   hosts: all
   become: true
-  tasks:
-    - name: task common dependencies
-      ansible.builtin.include_tasks: tasks/common.yml 
+  roles:
+    - role: common
+
 
 - name: Deploy MariaDB database tier
   hosts: db_servers
   become: true
-  tasks:
-    - name: tasks dbservers
-      ansible.builtin.include_tasks: tasks/lamp-db.yml
+  roles:
+    - role: lamp-db
+
 
 - name: Deploy Apache and PHP web tier
   hosts: web_servers
   become: true
-  tasks:
-    - name: tasks webservers
-      ansible.builtin.include_tasks: tasks/lamp-web.yml 
+  roles:
+    - role: lamp-web
+
+
