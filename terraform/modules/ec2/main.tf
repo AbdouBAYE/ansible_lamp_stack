@@ -13,7 +13,7 @@ resource "aws_instance" "lamp_host" {
   instance_type = var.instance_type
   subnet_id     = each.value.subnet
   key_name = var.key_name
-  security_groups = [each.value.security_group]
+  vpc_security_group_ids = [each.value.security_group]
   tags = {
     Name = each.key
   }
