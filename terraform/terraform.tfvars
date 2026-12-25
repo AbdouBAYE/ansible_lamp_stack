@@ -1,2 +1,2 @@
-db  = "lamp-db"
-web = "lamp-web"
+key    = "ansible_controller"
+region = "eu-west-3"

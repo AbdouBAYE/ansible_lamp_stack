@@ -1,19 +1,9 @@
 variable "region" {
-  type    = string
-  default = "eu-west-3"
-}
-
-variable "db" {
-  type = string
-}
-
-variable "web" {
   type = string
 }
 
 variable "key" {
-  type    = string
-  default = "ansible_controller"
+  type = string
 }
 
 variable "ec2type" {
