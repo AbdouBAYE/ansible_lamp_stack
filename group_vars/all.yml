@@ -1,4 +1,5 @@
-ansible_user: vagrant 
-ansible_private_key_file: '/home/vagrant/.ssh/key'
+---
+ansible_user: vagrant
+ansible_private_key_file: "/home/vagrant/.ssh/key"
 common_packages:
   - firewalld
