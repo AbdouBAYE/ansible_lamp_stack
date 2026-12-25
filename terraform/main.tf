@@ -8,19 +8,19 @@ module "sg" {
 }
 
 module "ec2_lamp" {
-    source = "./modules/ec2"
-    ec2type = {
-       lamp-web = {
-         subnet        = module.vpc.subnet_public.id
-        security_group = module.sg.sg-web
-       }
-       lamp-db = {
-          subnet        = module.vpc.subnet_private.id
-          security_group = module.sg.sg-db
-       }
-}
-    key_name = var.key 
-    depends_on = [ aws_key_pair.controller ]
+  source = "./modules/ec2"
+  ec2type = {
+    lamp-web = {
+      subnet         = module.vpc.subnet_public
+      security_group = module.sg.sg_web
+    }
+    lamp-db = {
+      subnet         = module.vpc.subnet_private
+      security_group = module.sg.sg_db
+    }
+  }
+  key_name   = var.key
+  depends_on = [aws_key_pair.controller]
 }
 
 resource "aws_key_pair" "controller" {

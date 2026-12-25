@@ -11,5 +11,9 @@ variable "instance_type" {
 variable "key_name" {}
 
 variable "ec2type" {
-    type = map(object({}))
+  type    = map(object({
+    subnet         = string
+    security_group = string
+  }))
+  default = {}
 }

@@ -1,23 +1,23 @@
 variable "region" {
-  type = string 
+  type    = string
   default = "eu-west-3"
 }
 
 variable "db" {
-  type = string 
+  type = string
 }
 
 variable "web" {
-  type = string 
+  type = string
 }
 
 variable "key" {
-  type = string 
+  type    = string
   default = "ansible_controller"
 }
 
 variable "ec2type" {
-  type    = map(object({
+  type = map(object({
     subnet         = string
     security_group = string
   }))

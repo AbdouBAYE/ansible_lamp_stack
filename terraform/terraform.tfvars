@@ -1,2 +1,2 @@
-db = "lamp-db"
+db  = "lamp-db"
 web = "lamp-web"
